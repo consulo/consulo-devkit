@@ -9783,10 +9783,10 @@
   <entry oldName="com.intellij.util.ObjectUtil" newName="consulo.util.lang.ObjectUtil" type="class" />
   <entry oldName="com.intellij.util.ObjectUtils" newName="consulo.ide.impl.idea.util.ObjectUtils" type="class" />
   <entry oldName="com.intellij.util.OpenSourceUtil" newName="consulo.ui.ex.OpenSourceUtil" type="class" />
-  <entry oldName="com.intellij.util.PairConsumer" newName="consulo.util.lang.function.PairConsumer" type="class" />
+  <entry oldName="com.intellij.util.PairConsumer" newName="java.util.function.BiConsumer" type="class" />
   <entry oldName="com.intellij.util.PairConvertor" newName="consulo.ide.impl.idea.util.PairConvertor" type="class" />
-  <entry oldName="com.intellij.util.PairFunction" newName="consulo.util.lang.function.PairFunction" type="class" />
-  <entry oldName="com.intellij.util.PairProcessor" newName="consulo.util.lang.function.PairProcessor" type="class" />
+  <entry oldName="com.intellij.util.PairFunction" newName="java.util.function.BiFunction" type="class" />
+  <entry oldName="com.intellij.util.PairProcessor" newName="java.util.function.BiPredicate" type="class" />
   <entry oldName="com.intellij.util.ParameterizedCachedValueImpl" newName="consulo.application.impl.internal.util.ParameterizedCachedValueImpl" type="class" />
   <entry oldName="com.intellij.util.ParameterizedRunnable" newName="consulo.ide.impl.idea.util.ParameterizedRunnable" type="class" />
   <entry oldName="com.intellij.util.ParameterizedTypeImpl" newName="consulo.ide.impl.idea.util.ParameterizedTypeImpl" type="class" />
@@ -9800,7 +9800,7 @@
   <entry oldName="com.intellij.util.PendingEventDispatcher" newName="consulo.ide.impl.idea.util.PendingEventDispatcher" type="class" />
   <entry oldName="com.intellij.util.PlatformIcons" newName="consulo.ide.impl.idea.util.PlatformIcons" type="class" />
   <entry oldName="com.intellij.util.ProcessingContext" newName="consulo.language.util.ProcessingContext" type="class" />
-  <entry oldName="com.intellij.util.Processor" newName="consulo.application.util.function.Processor" type="class" />
+  <entry oldName="com.intellij.util.Processor" newName="java.util.function.Predicate" type="class" />
   <entry oldName="com.intellij.util.Processors" newName="consulo.application.util.function.Processors" type="class" />
   <entry oldName="com.intellij.util.Producer" newName="consulo.ide.impl.idea.util.Producer" type="class" />
   <entry oldName="com.intellij.util.ProducerConsumer" newName="consulo.ide.impl.idea.util.ProducerConsumer" type="class" />

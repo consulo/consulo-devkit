@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.intellij.grammar.impl.livePreview;
 
 import consulo.annotation.access.RequiredReadAction;
@@ -29,19 +28,18 @@ import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.util.lang.ObjectUtil;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.pointer.VirtualFilePointer;
 import consulo.virtualFileSystem.pointer.VirtualFilePointerManager;
-import jakarta.annotation.Nullable;
-import org.intellij.grammar.psi.BnfFile;
-
 import jakarta.annotation.Nonnull;
+import org.intellij.grammar.psi.BnfFile;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.ref.SoftReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static consulo.internal.org.objectweb.asm.Opcodes.*;
@@ -62,8 +60,8 @@ public class LivePreviewLanguage extends Language {
     private static final MyClassLoader ourClassLoader = new MyClassLoader();
 
     protected LivePreviewLanguage(@Nonnull BnfFile grammarFile) {
-        super(BASE_INSTANCE, ObjectUtil.assertNotNull(grammarFile.getVirtualFile()).getPath());
-        VirtualFile virtualFile = ObjectUtil.assertNotNull(grammarFile.getVirtualFile());
+        super(BASE_INSTANCE, Objects.requireNonNull(grammarFile.getVirtualFile()).getPath());
+        VirtualFile virtualFile = Objects.requireNonNull(grammarFile.getVirtualFile());
         Application app = grammarFile.getProject().getApplication();
         if (app.isUnitTestMode()) {
             myBnfFile = new SoftReference<>(grammarFile);
@@ -82,8 +80,7 @@ public class LivePreviewLanguage extends Language {
         return LocalizeValue.localizeTODO(file == null ? getID() : "'" + file.getName() + "' grammar");
     }
 
-    @Nullable
-    public VirtualFile getGrammarFile() {
+    public @Nullable VirtualFile getGrammarFile() {
         if (myBnfFile != null) {
             BnfFile file = myBnfFile.get();
             return file == null ? null : file.getVirtualFile();
@@ -93,15 +90,14 @@ public class LivePreviewLanguage extends Language {
         }
     }
 
-    @Nullable
     @RequiredReadAction
-    public BnfFile getGrammar(@Nullable Project project) {
+    public @Nullable BnfFile getGrammar(@Nullable Project project) {
         if (myBnfFile != null) {
             return myBnfFile.get();
         }
         VirtualFile file = project == null ? null : getGrammarFile();
         PsiFile psiFile = file == null ? null : PsiManager.getInstance(project).findFile(file);
-        return psiFile instanceof BnfFile ? (BnfFile)psiFile : null;
+        return psiFile instanceof BnfFile bnfFile ? bnfFile : null;
     }
 
     @Nonnull
@@ -114,16 +110,15 @@ public class LivePreviewLanguage extends Language {
         }
     }
 
-    @Nullable
-    public static LivePreviewLanguage findInstance(PsiFile psiFile) {
+    public static @Nullable LivePreviewLanguage findInstance(PsiFile psiFile) {
         VirtualFile vFile = psiFile.getVirtualFile();
         if (vFile == null) {
             return null;
         }
         for (Language language : Language.getRegisteredLanguages()) {
-            if (language instanceof LivePreviewLanguage &&
-                vFile.equals(((LivePreviewLanguage)language).getGrammarFile())) {
-                return (LivePreviewLanguage)language;
+            if (language instanceof LivePreviewLanguage livePreviewLanguage
+                && vFile.equals(livePreviewLanguage.getGrammarFile())) {
+                return livePreviewLanguage;
             }
         }
         return null;

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.intellij.grammar.impl.livePreview;
 
 import consulo.annotation.access.RequiredReadAction;
@@ -28,7 +27,7 @@ import consulo.fileEditor.FileEditorManager;
 import consulo.fileEditor.FileEditorWindow;
 import consulo.fileEditor.util.FileContentUtil;
 import consulo.language.Language;
-import consulo.language.ast.TokenType;
+import consulo.language.ast.StandardTokenTypes;
 import consulo.language.file.light.LightVirtualFile;
 import consulo.language.impl.parser.GeneratedParserUtilBase;
 import consulo.language.lexer.Lexer;
@@ -41,27 +40,29 @@ import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.language.version.LanguageVersionUtil;
 import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.awt.util.Alarm;
 import consulo.ui.ex.awt.util.SingleAlarm;
 import consulo.util.dataholder.NotNullLazyKey;
-import consulo.util.lang.function.PairProcessor;
 import consulo.virtualFileSystem.VirtualFile;
 import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import org.intellij.grammar.psi.BnfExpression;
 import org.intellij.grammar.psi.BnfFile;
 import org.intellij.grammar.psi.BnfRule;
+import org.jspecify.annotations.Nullable;
 
 import javax.swing.*;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 
 /**
  * @author gregsh
  */
 public class LivePreviewHelper {
+    @RequiredUIAccess
     public static void showFor(BnfFile bnfFile) {
         PsiFile psiFile = parseFile(bnfFile, "");
         VirtualFile virtualFile = psiFile == null ? null : psiFile.getVirtualFile();
@@ -77,8 +78,8 @@ public class LivePreviewHelper {
         fileEditorManager.openFile(virtualFile, true);
     }
 
-    @Nullable
-    public static PsiFile parseFile(BnfFile bnfFile, String text) {
+    @RequiredReadAction
+    public static @Nullable PsiFile parseFile(BnfFile bnfFile, String text) {
         Language language = getLanguageFor(bnfFile);
         if (language == null) {
             return null;
@@ -86,12 +87,11 @@ public class LivePreviewHelper {
 
         String fileName = bnfFile.getName() + ".preview";
         LightVirtualFile virtualFile = new LightVirtualFile(fileName, language, text);
-        final Project project = bnfFile.getProject();
+        Project project = bnfFile.getProject();
         return PsiManager.getInstance(project).findFile(virtualFile);
     }
 
-    @Nullable
-    public static Language getLanguageFor(BnfFile psiFile) {
+    public static @Nullable Language getLanguageFor(BnfFile psiFile) {
         LivePreviewLanguage existing = LivePreviewLanguage.findInstance(psiFile);
         if (existing != null) {
             return existing;
@@ -117,7 +117,7 @@ public class LivePreviewHelper {
         NotNullLazyKey.create("LIVE_PREVIEW_ALARM", new Function<Project, SingleAlarm>() {
             @Nonnull
             @Override
-            public SingleAlarm apply(final Project project) {
+            public SingleAlarm apply(Project project) {
                 return new SingleAlarm(() -> reparseAllLivePreviews(project), 300, Alarm.ThreadToUse.SWING_THREAD, project);
             }
         });
@@ -129,6 +129,7 @@ public class LivePreviewHelper {
                 PsiManager psiManager = PsiManager.getInstance(project);
 
                 @Override
+                @RequiredReadAction
                 public void documentChanged(DocumentEvent e) {
                     Document document = e.getDocument();
                     VirtualFile file = fileManager.getFile(document);
@@ -162,6 +163,7 @@ public class LivePreviewHelper {
         //});
     }
 
+    @RequiredUIAccess
     private static void reparseAllLivePreviews(@Nonnull Project project) {
         if (!project.isOpen()) {
             return;
@@ -186,18 +188,18 @@ public class LivePreviewHelper {
         Project project,
         Editor previewEditor,
         LivePreviewLanguage language,
-        final PairProcessor<BnfExpression, Boolean> processor
+        BiPredicate<BnfExpression, Boolean> processor
     ) {
         Lexer lexer = new LivePreviewLexer(project, language);
-        final ParserDefinition parserDefinition = ParserDefinition.forLanguage(language);
-        final PsiBuilder builder = PsiBuilderFactory.getInstance().createBuilder(
+        ParserDefinition parserDefinition = ParserDefinition.forLanguage(language);
+        PsiBuilder builder = PsiBuilderFactory.getInstance().createBuilder(
             parserDefinition,
             lexer,
             LanguageVersionUtil.findDefaultVersion(language),
             previewEditor.getDocument().getText()
         );
-        final int caretOffset = previewEditor.getCaretModel().getOffset();
-        final PsiParser parser = new LivePreviewParser(project, language) {
+        int caretOffset = previewEditor.getCaretModel().getOffset();
+        PsiParser parser = new LivePreviewParser(project, language) {
             @Override
             @RequiredReadAction
             protected boolean generateNodeCall(
@@ -209,19 +211,21 @@ public class LivePreviewHelper {
                 Map<String, GeneratedParserUtilBase.Parser> externalArguments
             ) {
                 int tokenStartOffset = builder.getCurrentOffset();
-                int initialOffset =
-                    builder.rawLookup(-1) == TokenType.WHITE_SPACE ? builder.rawTokenTypeStart(-1) : builder.getCurrentOffset();
+                int initialOffset = builder.rawLookup(-1) == StandardTokenTypes.WHITE_SPACE
+                    ? builder.rawTokenTypeStart(-1)
+                    : builder.getCurrentOffset();
                 String tokenText = builder.getTokenText();
                 int tokenEndOffset = tokenText == null ? tokenStartOffset : tokenStartOffset + tokenText.length();
                 boolean result = super.generateNodeCall(builder, level, rule, node, nextName, externalArguments);
                 builder.getCurrentOffset(); // advance to the next token first
-                int finalOffset =
-                    builder.rawLookup(-1) == TokenType.WHITE_SPACE ? builder.rawTokenTypeStart(-1) : builder.getCurrentOffset();
+                int finalOffset = builder.rawLookup(-1) == StandardTokenTypes.WHITE_SPACE
+                    ? builder.rawTokenTypeStart(-1)
+                    : builder.getCurrentOffset();
                 if (node != null) {
                     if (result && initialOffset <= caretOffset && finalOffset > caretOffset
                         || !result && initialOffset <= caretOffset && tokenEndOffset > caretOffset) {
                         boolean inWhitespace = isTokenExpression(node) && initialOffset <= caretOffset && tokenStartOffset > caretOffset;
-                        if (!processor.process(node, result && !inWhitespace)) {
+                        if (!processor.test(node, result && !inWhitespace)) {
                             throw new ProcessCanceledException();
                         }
                     }
