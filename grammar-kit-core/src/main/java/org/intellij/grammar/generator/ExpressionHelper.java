@@ -1,9 +1,9 @@
 /*
  * Copyright 2011-2020 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
  */
-
 package org.intellij.grammar.generator;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.util.CachedValue;
 import consulo.application.util.CachedValueProvider;
 import consulo.application.util.CachedValuesManager;
@@ -17,15 +17,14 @@ import consulo.util.collection.TreeTraversal;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.ObjectUtil;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.Conditions;
-import consulo.util.lang.function.PairConsumer;
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import org.intellij.grammar.analysis.BnfFirstNextAnalyzer;
 import org.intellij.grammar.psi.*;
 import org.intellij.grammar.psi.impl.BnfElementFactory;
 
-import jakarta.annotation.Nullable;
 import java.util.*;
+import java.util.function.BiConsumer;
 
 import static org.intellij.grammar.generator.ParserGeneratorUtil.*;
 import static org.intellij.grammar.generator.RuleGraphHelper.Cardinality.OPTIONAL;
@@ -43,7 +42,8 @@ public class ExpressionHelper {
 
     private static final Key<CachedValue<ExpressionHelper>> EXPRESSION_HELPER_KEY = Key.create("EXPRESSION_HELPER_KEY");
 
-    public static ExpressionHelper getCached(final BnfFile file) {
+    @RequiredReadAction
+    public static ExpressionHelper getCached(BnfFile file) {
         CachedValue<ExpressionHelper> value = file.getUserData(EXPRESSION_HELPER_KEY);
         if (value == null) {
             file.putUserData(
@@ -60,7 +60,7 @@ public class ExpressionHelper {
         return value.getValue();
     }
 
-
+    @RequiredReadAction
     public ExpressionHelper(BnfFile file, RuleGraphHelper ruleGraph, boolean addWarnings) {
         myFile = file;
         myRuleGraph = ruleGraph;
@@ -79,6 +79,7 @@ public class ExpressionHelper {
         ParserGeneratorUtil.addWarning(myFile.getProject(), text);
     }
 
+    @RequiredReadAction
     public ExpressionInfo getExpressionInfo(BnfRule rule) {
         BnfRule root = myRootRulesMap.get(rule);
         ExpressionInfo info = root == null ? null : myExpressionMap.get(root);
@@ -91,6 +92,7 @@ public class ExpressionHelper {
         return info.priorityMap.containsKey(rule) ? info : null;
     }
 
+    @RequiredReadAction
     private void buildExpressionRules() {
         BnfFirstNextAnalyzer analyzer = new BnfFirstNextAnalyzer();
         for (BnfRule rule : myFile.getRules()) {
@@ -131,6 +133,7 @@ public class ExpressionHelper {
         }
     }
 
+    @RequiredReadAction
     private void addToPriorityMap(BnfRule rule, Collection<BnfRule> rulesCluster, ExpressionInfo info) {
         JBTreeTraverser<BnfRule> traverser = new JBTreeTraverser<>(
             o -> ObjectUtil.notNull(rule == o || Rule.isPrivate(o) ? myRuleGraph.getSubRules(o) : null, Collections.emptyList()));
@@ -162,6 +165,7 @@ public class ExpressionHelper {
         }
     }
 
+    @RequiredReadAction
     private void buildOperatorMap(BnfRule rule, BnfRule rootRule, ExpressionInfo expressionInfo) {
         Map<PsiElement, RuleGraphHelper.Cardinality> ruleContent = myRuleGraph.getFor(rule);
         RuleGraphHelper.Cardinality cardinality = ruleContent.get(rootRule);
@@ -171,7 +175,7 @@ public class ExpressionHelper {
             JBIterable<BnfRule> tryOtherRules = JBIterable.from(ruleContent.keySet())
                 .filter(BnfRule.class)
                 .filter(extendsRules::contains)
-                .append(getSuperRules(myFile, rootRule).filter(Conditions.notNull()));
+                .append(getSuperRules(myFile, rootRule).filter(Objects::nonNull));
             for (BnfRule r : tryOtherRules) {
                 cardinality = ruleContent.get(r);
                 if (cardinality == null) {
@@ -289,8 +293,8 @@ public class ExpressionHelper {
         expressionInfo.operatorMap.put(rule, info);
     }
 
-    @Nullable
-    private BnfRule substRule(List<BnfExpression> list, int idx, BnfRule rootRule) {
+    @RequiredReadAction
+    private @Nullable BnfRule substRule(List<BnfExpression> list, int idx, BnfRule rootRule) {
         if (idx < 0) {
             return null;
         }
@@ -321,6 +325,7 @@ public class ExpressionHelper {
     }
 
     @Nonnull
+    @RequiredReadAction
     public RuleGraphHelper.Cardinality fixCardinality(BnfRule rule, PsiElement tree, RuleGraphHelper.Cardinality type) {
         if (type.optional()) {
             return type;
@@ -360,6 +365,7 @@ public class ExpressionHelper {
         return false;
     }
 
+    @RequiredReadAction
     private int indexOf(BnfRule rootRule, int startIndex, List<BnfExpression> childExpressions, ExpressionInfo expressionInfo) {
         Collection<BnfRule> extendsRules = myRuleGraph.getExtendsRules(rootRule);
         for (int i = startIndex, childExpressionsSize = childExpressions.size(); i < childExpressionsSize; i++) {
@@ -384,6 +390,7 @@ public class ExpressionHelper {
         }
 
         @Override
+        @RequiredReadAction
         public String toString() {
             StringBuilder sb = new StringBuilder("Expression root: " + rootRule.getName());
             sb.append("\nOperator priority table:\n");
@@ -394,7 +401,7 @@ public class ExpressionHelper {
             return dumpPriorityTable(sb, StringBuilder::append);
         }
 
-        public StringBuilder dumpPriorityTable(StringBuilder sb, PairConsumer<StringBuilder, OperatorInfo> printer) {
+        public StringBuilder dumpPriorityTable(StringBuilder sb, BiConsumer<StringBuilder, OperatorInfo> printer) {
             for (int i = 0; i < nextPriority; i++) {
                 sb.append(i).append(":");
                 int count = 0;
@@ -404,7 +411,7 @@ public class ExpressionHelper {
                             sb.append("\n  ");
                         }
                         sb.append(" ");
-                        printer.consume(sb, operatorMap.get(rule));
+                        printer.accept(sb, operatorMap.get(rule));
                     }
                 }
                 sb.append("\n");
@@ -465,6 +472,7 @@ public class ExpressionHelper {
         }
 
         @Override
+        @RequiredReadAction
         public String toString() {
             return type + "(" + rule.getName() + ")";
         }
