@@ -30,17 +30,15 @@ import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.SmartList;
 import consulo.util.dataholder.Key;
-import consulo.util.lang.ObjectUtil;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.PairProcessor;
-import jakarta.annotation.Nullable;
+import jakarta.annotation.Nonnull;
 import org.intellij.grammar.KnownAttribute;
 import org.intellij.grammar.generator.ParserGeneratorUtil;
 import org.intellij.grammar.psi.*;
-
-import jakarta.annotation.Nonnull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.BiPredicate;
 import java.util.regex.Pattern;
 
 /**
@@ -130,9 +128,8 @@ public abstract class BnfStringImpl extends BnfExpressionImpl implements BnfStri
         return new BnfStringLiteralEscaper(this);
     }
 
-    @Nullable
     @RequiredReadAction
-    private static Pattern getPattern(BnfLiteralExpression expression) {
+    private static @Nullable Pattern getPattern(BnfLiteralExpression expression) {
         return ParserGeneratorUtil.compilePattern(StringUtil.stripQuotesAroundValue(expression.getText()));
     }
 
@@ -142,6 +139,7 @@ public abstract class BnfStringImpl extends BnfExpressionImpl implements BnfStri
         }
 
         @Override
+        @RequiredReadAction
         public TextRange getRangeInElement() {
             return getStringTokenRange(getElement());
         }
@@ -158,9 +156,10 @@ public abstract class BnfStringImpl extends BnfExpressionImpl implements BnfStri
 
     private static class MyPatternReference extends PsiPolyVariantReferenceBase<BnfStringImpl> {
         private static final ResolveCache.PolyVariantResolver<MyPatternReference> RESOLVER =
-            new ResolveCache.PolyVariantResolver<MyPatternReference>() {
+            new ResolveCache.PolyVariantResolver<>() {
                 @Nonnull
                 @Override
+                @RequiredReadAction
                 public ResolveResult[] resolve(@Nonnull MyPatternReference reference, boolean b) {
                     return reference.multiResolveInner();
                 }
@@ -171,11 +170,13 @@ public abstract class BnfStringImpl extends BnfExpressionImpl implements BnfStri
         }
 
         @Override
+        @RequiredReadAction
         public TextRange getRangeInElement() {
             return getStringTokenRange(getElement());
         }
 
         @Override
+        @RequiredReadAction
         public boolean isReferenceTo(PsiElement element) {
             return matchesElement(getElement(), element) && super.isReferenceTo(element);
         }
@@ -196,8 +197,8 @@ public abstract class BnfStringImpl extends BnfExpressionImpl implements BnfStri
             }
             List<PsiElement> result = new ArrayList<>();
 
-            BnfAttr thisAttr = ObjectUtil.assertNotNull(PsiTreeUtil.getParentOfType(getElement(), BnfAttr.class));
-            BnfAttrs thisAttrs = ObjectUtil.assertNotNull(PsiTreeUtil.getParentOfType(thisAttr, BnfAttrs.class));
+            BnfAttr thisAttr = Objects.requireNonNull(PsiTreeUtil.getParentOfType(getElement(), BnfAttr.class));
+            BnfAttrs thisAttrs = Objects.requireNonNull(PsiTreeUtil.getParentOfType(thisAttr, BnfAttrs.class));
             BnfRule thisRule = PsiTreeUtil.getParentOfType(thisAttrs, BnfRule.class);
 
             String thisAttrName = thisAttr.getName();
@@ -235,7 +236,7 @@ public abstract class BnfStringImpl extends BnfExpressionImpl implements BnfStri
                 }
             }
             if (KnownAttribute.getAttribute(thisAttrName) == KnownAttribute.PIN) {
-                PairProcessor<String, BnfExpression> processor = (funcName, expression) -> {
+                BiPredicate<String, BnfExpression> processor = (funcName, expression) -> {
                     if (!(expression instanceof BnfSequence)) {
                         return true;
                     }

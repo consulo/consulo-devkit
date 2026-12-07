@@ -1,10 +1,9 @@
 /*
  * Copyright 2011-2020 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
  */
-
 package org.intellij.grammar.psi.impl;
 
-import consulo.application.util.function.Processor;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.Language;
 import consulo.language.ast.IElementType;
 import consulo.language.impl.parser.GeneratedParserUtilBase;
@@ -14,18 +13,18 @@ import consulo.language.psi.SyntaxTraverser;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.collection.SmartList;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.Conditions;
-import consulo.util.lang.function.PairProcessor;
-import consulo.util.lang.ref.Ref;
+import consulo.util.lang.ref.SimpleReference;
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import org.intellij.grammar.KnownAttribute;
 import org.intellij.grammar.generator.ParserGeneratorUtil;
 import org.intellij.grammar.psi.*;
 import org.jetbrains.annotations.Contract;
 
-import jakarta.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 import static consulo.language.psi.SyntaxTraverser.psiTraverser;
 import static org.intellij.grammar.generator.ParserGeneratorUtil.*;
@@ -37,6 +36,7 @@ import static org.intellij.grammar.psi.BnfTypes.BNF_SEQUENCE;
 public class GrammarUtil {
     public static final BnfExpression[] EMPTY_EXPRESSIONS_ARRAY = new BnfExpression[0];
 
+    @RequiredReadAction
     public static PsiElement getDummyAwarePrevSibling(PsiElement child) {
         PsiElement prevSibling = child.getPrevSibling();
         while (prevSibling instanceof GeneratedParserUtilBase.DummyBlock) {
@@ -52,6 +52,7 @@ public class GrammarUtil {
         return parent == null ? null : parent.getPrevSibling();
     }
 
+    @RequiredReadAction
     public static boolean equalsElement(BnfExpression e1, BnfExpression e2) {
         if (e1 == null) {
             return e2 == null;
@@ -90,6 +91,7 @@ public class GrammarUtil {
         return e1 instanceof BnfLiteralExpression || e1 instanceof BnfReferenceOrToken;
     }
 
+    @RequiredReadAction
     public static boolean isExternalReference(@Nullable PsiElement psiElement) {
         PsiElement parent = psiElement == null ? null : psiElement.getParent();
         if (parent instanceof BnfExternalExpression bnfExternalExpression && bnfExternalExpression.getRefElement() == psiElement) {
@@ -106,6 +108,7 @@ public class GrammarUtil {
         return expression instanceof BnfSequence bnfSequence ? bnfSequence.getExpressionList() : Collections.singletonList(expression);
     }
 
+    @RequiredReadAction
     public static List<String> collectMetaParameters(BnfRule rule, BnfExpression expression) {
         if (!ParserGeneratorUtil.Rule.isMeta(rule) && !ParserGeneratorUtil.Rule.isExternal(rule)) {
             return Collections.emptyList();
@@ -137,18 +140,19 @@ public class GrammarUtil {
         return str != null && str.startsWith("<<") && str.endsWith(">>");
     }
 
+    @RequiredReadAction
     public static boolean processExpressionNames(
         BnfRule rule,
         String funcName,
         BnfExpression expression,
-        PairProcessor<String, BnfExpression> processor
+        BiPredicate<String, BnfExpression> processor
     ) {
         if (isAtomicExpression(expression)) {
             return true;
         }
         BnfExpression nonTrivialExpression = expression;
         for (BnfExpression e = expression, n = getTrivialNodeChild(e); n != null; e = n, n = getTrivialNodeChild(e)) {
-            if (!processor.process(funcName, e)) {
+            if (!processor.test(funcName, e)) {
                 return false;
             }
             nonTrivialExpression = n;
@@ -167,14 +171,16 @@ public class GrammarUtil {
                 return false;
             }
         }
-        return processor.process(funcName, nonTrivialExpression);
+        return processor.test(funcName, nonTrivialExpression);
     }
 
-    public static boolean processPinnedExpressions(final BnfRule rule, final Processor<BnfExpression> processor) {
-        return processPinnedExpressions(rule, (bnfExpression, pinMatcher) -> processor.process(bnfExpression));
+    @RequiredReadAction
+    public static boolean processPinnedExpressions(BnfRule rule, Predicate<BnfExpression> processor) {
+        return processPinnedExpressions(rule, (bnfExpression, pinMatcher) -> processor.test(bnfExpression));
     }
 
-    public static boolean processPinnedExpressions(final BnfRule rule, final PairProcessor<BnfExpression, PinMatcher> processor) {
+    @RequiredReadAction
+    public static boolean processPinnedExpressions(BnfRule rule, BiPredicate<BnfExpression, PinMatcher> processor) {
         return processExpressionNames(rule, getFuncName(rule), rule.getExpression(), (funcName, expression) -> {
             if (!(expression instanceof BnfSequence)) {
                 return true;
@@ -189,7 +195,7 @@ public class GrammarUtil {
                 BnfExpression child = children.get(i);
                 if (!pinApplied && pinMatcher.matches(i, child)) {
                     pinApplied = true;
-                    if (!processor.process(child, pinMatcher)) {
+                    if (!processor.test(child, pinMatcher)) {
                         return false;
                     }
                 }
@@ -205,21 +211,22 @@ public class GrammarUtil {
 
     public static SyntaxTraverser<PsiElement> bnfTraverser(PsiElement root) {
         return psiTraverser().withRoot(root)
-            .forceDisregardTypes(Conditions.equalTo(GeneratedParserUtilBase.DUMMY_BLOCK))
-            .filter(Conditions.instanceOf(BnfComposite.class));
+            .forceDisregardTypes(t -> t == GeneratedParserUtilBase.DUMMY_BLOCK)
+            .filter(BnfComposite.class::isInstance);
     }
 
     public static SyntaxTraverser<PsiElement> bnfTraverserNoAttrs(PsiElement root) {
-        return bnfTraverser(root).forceIgnore(Conditions.instanceOf(BnfAttrs.class));
+        return bnfTraverser(root).forceIgnore(BnfAttrs.class::isInstance);
     }
 
+    @RequiredReadAction
     public static String getMethodName(BnfRule rule, PsiElement element) {
-        final BnfExpression target = PsiTreeUtil.getParentOfType(element, BnfExpression.class, false);
+        BnfExpression target = PsiTreeUtil.getParentOfType(element, BnfExpression.class, false);
         String funcName = getFuncName(rule);
         if (target == null) {
             return funcName;
         }
-        final Ref<String> ref = Ref.create(null);
+        SimpleReference<String> ref = SimpleReference.create(null);
         processExpressionNames(
             rule,
             funcName,
@@ -236,6 +243,7 @@ public class GrammarUtil {
     }
 
     @Nonnull
+    @RequiredReadAction
     public static String getIdText(@Nullable PsiElement id) {
         return id == null ? "" : stripQuotesAroundId(id.getText());
     }
