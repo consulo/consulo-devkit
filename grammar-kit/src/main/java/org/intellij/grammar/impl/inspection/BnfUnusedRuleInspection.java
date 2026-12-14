@@ -38,13 +38,9 @@ import org.intellij.grammar.generator.ParserGeneratorUtil;
 import org.intellij.grammar.psi.*;
 import org.intellij.grammar.psi.impl.BnfReferenceImpl;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Predicate;
 
-import static consulo.util.lang.function.Condition.NOT_NULL;
 import static org.intellij.grammar.KnownAttribute.RECOVER_WHILE;
 import static org.intellij.grammar.KnownAttribute.getCompatibleAttribute;
 import static org.intellij.grammar.generator.ParserGeneratorUtil.findAttribute;
@@ -118,7 +114,7 @@ public class BnfUnusedRuleInspection extends LocalInspectionTool {
         Set<BnfRule> inSuppressed = new HashSet<>();
         Map<BnfRule, String> inAttrs = new HashMap<>();
 
-        bnfTraverserNoAttrs(myFile).traverse().map(BnfUnusedRuleInspection::resolveRule).filter(NOT_NULL).addAllTo(inExpr);
+        bnfTraverserNoAttrs(myFile).traverse().map(BnfUnusedRuleInspection::resolveRule).filter(Objects::nonNull).addAllTo(inExpr);
 
         rules.filter(r -> SuppressionUtil.inspectionResultSuppressed(r, this)).addAllTo(inSuppressed);
 
