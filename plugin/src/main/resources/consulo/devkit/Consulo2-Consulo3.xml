@@ -6160,7 +6160,7 @@
   <entry oldName="com.intellij.openapi.util.Comparing" newName="consulo.util.lang.Comparing" type="class" />
   <entry oldName="com.intellij.openapi.util.CompositeModificationTracker" newName="consulo.component.util.CompositeModificationTracker" type="class" />
   <entry oldName="com.intellij.openapi.util.Computable" newName="consulo.application.util.function.Computable" type="class" />
-  <entry oldName="com.intellij.openapi.util.Condition" newName="consulo.util.lang.function.Condition" type="class" />
+  <entry oldName="com.intellij.openapi.util.Condition" newName="java.util.function.Predicate" type="class" />
   <entry oldName="com.intellij.openapi.util.Conditions" newName="consulo.util.lang.function.Conditions" type="class" />
   <entry oldName="com.intellij.openapi.util.Couple" newName="consulo.util.lang.Couple" type="class" />
   <entry oldName="com.intellij.openapi.util.DefaultJDOMExternalizer" newName="consulo.util.xml.serializer.DefaultJDOMExternalizer" type="class" />

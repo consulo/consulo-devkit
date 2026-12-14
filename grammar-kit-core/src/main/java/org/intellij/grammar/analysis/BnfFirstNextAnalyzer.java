@@ -1,9 +1,9 @@
 /*
  * Copyright 2011-2020 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
  */
-
 package org.intellij.grammar.analysis;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.util.function.CommonProcessors;
 import consulo.language.ast.IElementType;
 import consulo.language.psi.PsiElement;
@@ -16,7 +16,7 @@ import consulo.util.collection.JBIterable;
 import consulo.util.collection.Sets;
 import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.Condition;
+import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import org.intellij.grammar.KnownAttribute;
 import org.intellij.grammar.generator.ParserGeneratorUtil;
@@ -25,9 +25,8 @@ import org.intellij.grammar.psi.*;
 import org.intellij.grammar.psi.impl.GrammarUtil;
 import org.intellij.grammar.psi.impl.GrammarUtil.FakeBnfExpression;
 
-import jakarta.annotation.Nonnull;
-
 import java.util.*;
+import java.util.function.Predicate;
 
 import static consulo.util.collection.ContainerUtil.union;
 
@@ -48,7 +47,7 @@ public class BnfFirstNextAnalyzer {
     private boolean myBackward;
     private boolean myPublicRuleOpaque;
     private boolean myPredicateLookAhead;
-    private Condition<PsiElement> myParentFilter;
+    private Predicate<PsiElement> myParentFilter;
 
     public BnfFirstNextAnalyzer setBackward(boolean backward) {
         myBackward = backward;
@@ -60,7 +59,7 @@ public class BnfFirstNextAnalyzer {
         return this;
     }
 
-    public BnfFirstNextAnalyzer setParentFilter(Condition<PsiElement> parentFilter) {
+    public BnfFirstNextAnalyzer setParentFilter(Predicate<PsiElement> parentFilter) {
         myParentFilter = parentFilter;
         return this;
     }
@@ -81,14 +80,17 @@ public class BnfFirstNextAnalyzer {
         return calcFirstInner(expressions, new HashSet<>(), new HashSet<>());
     }
 
+    @RequiredReadAction
     public Map<BnfExpression, BnfExpression> calcNext(@Nonnull BnfRule targetRule) {
         return calcNextInner(targetRule.getExpression(), new HashMap<>(), new HashSet<>());
     }
 
+    @RequiredReadAction
     public Map<BnfExpression, BnfExpression> calcNext(@Nonnull BnfExpression targetExpression) {
         return calcNextInner(targetExpression, new HashMap<>(), new HashSet<>());
     }
 
+    @RequiredReadAction
     private Map<BnfExpression, BnfExpression> calcNextInner(
         @Nonnull BnfExpression targetExpression,
         Map<BnfExpression, BnfExpression> result,
@@ -100,20 +102,19 @@ public class BnfFirstNextAnalyzer {
         stack.add(targetExpression);
         main:
         while (!stack.isEmpty()) {
-
             PsiElement cur = stack.removeLast();
-            BnfExpression startingExpr = cur instanceof BnfReferenceOrToken ? (BnfExpression)cur : null;
+            BnfExpression startingExpr = cur instanceof BnfReferenceOrToken refOrToken ? refOrToken : null;
             PsiElement parent = cur.getParent();
-            while (parent instanceof BnfExpression && (myParentFilter == null || myParentFilter.value(parent))) {
+            while (parent instanceof BnfExpression expr && (myParentFilter == null || myParentFilter.test(expr))) {
                 curResult.clear();
-                PsiElement grandPa = parent.getParent();
-                if (grandPa instanceof BnfRule && ParserGeneratorUtil.Rule.isExternal((BnfRule)grandPa) ||
-                    grandPa instanceof BnfExternalExpression /*todo support meta rules*/) {
+                PsiElement grandPa = expr.getParent();
+                if (grandPa instanceof BnfRule rule && ParserGeneratorUtil.Rule.isExternal(rule)
+                    || grandPa instanceof BnfExternalExpression /*todo support meta rules*/) {
                     result.put(BNF_MATCHES_ANY, startingExpr);
                     break;
                 }
-                else if (parent instanceof BnfSequence) {
-                    List<BnfExpression> children = ((BnfSequence)parent).getExpressionList();
+                else if (expr instanceof BnfSequence sequence) {
+                    List<BnfExpression> children = sequence.getExpressionList();
                     int idx = children.indexOf(cur);
                     List<BnfExpression> sublist = myBackward ? children.subList(0, idx) : children.subList(idx + 1, children.size());
                     calcSequenceFirstInner(sublist, curResult, visited);
@@ -125,33 +126,27 @@ public class BnfFirstNextAnalyzer {
                         continue main;
                     }
                 }
-                else if (parent instanceof BnfQuantified) {
-                    IElementType effectiveType = ParserGeneratorUtil.getEffectiveType(parent);
+                else if (expr instanceof BnfQuantified quantified) {
+                    IElementType effectiveType = ParserGeneratorUtil.getEffectiveType(quantified);
                     if (effectiveType == BnfTypes.BNF_OP_ZEROMORE || effectiveType == BnfTypes.BNF_OP_ONEMORE) {
-                        calcFirstInner((BnfExpression)parent, curResult, visited);
+                        calcFirstInner(quantified, curResult, visited);
                         for (BnfExpression e : curResult) {
                             result.put(e, startingExpr);
                         }
                     }
                 }
-                cur = parent;
+                cur = expr;
                 parent = grandPa;
             }
-            if (parent instanceof BnfRule &&
-                (myParentFilter == null || myParentFilter.value(parent)) &&
-                totalVisited.add((BnfRule)parent)) {
-                BnfRule rule = (BnfRule)parent;
+            if (parent instanceof BnfRule rule && (myParentFilter == null || myParentFilter.test(rule)) && totalVisited.add(rule)) {
                 for (PsiReference reference : ReferencesSearch.search(rule, rule.getUseScope()).findAll()) {
-                    PsiElement element = reference.getElement();
-                    if (element instanceof BnfExpression && PsiTreeUtil.getParentOfType(element, BnfPredicate.class) == null) {
-                        BnfAttr attr = PsiTreeUtil.getParentOfType(element, BnfAttr.class);
-                        if (attr != null) {
-                            if (KnownAttribute.getCompatibleAttribute(attr.getName()) == KnownAttribute.RECOVER_WHILE) {
-                                result.put(BNF_MATCHES_ANY, startingExpr);
-                            }
+                    if (reference.getElement() instanceof BnfExpression expr && PsiTreeUtil.getParentOfType(expr, BnfPredicate.class) == null) {
+                        BnfAttr attr = PsiTreeUtil.getParentOfType(expr, BnfAttr.class);
+                        if (attr == null) {
+                            stack.add(expr);
                         }
-                        else {
-                            stack.add((BnfExpression)element);
+                        else if (KnownAttribute.getCompatibleAttribute(attr.getName()) == KnownAttribute.RECOVER_WHILE) {
+                            result.put(BNF_MATCHES_ANY, startingExpr);
                         }
                     }
                 }
@@ -163,6 +158,7 @@ public class BnfFirstNextAnalyzer {
         return result;
     }
 
+    @RequiredReadAction
     private Set<BnfExpression> calcSequenceFirstInner(
         List<BnfExpression> expressions,
         Set<BnfExpression> result,
@@ -209,10 +205,12 @@ public class BnfFirstNextAnalyzer {
         return result;
     }
 
+    @RequiredReadAction
     public Set<BnfExpression> calcFirstInner(BnfExpression expression, Set<BnfExpression> result, Set<BnfExpression> visited) {
         return calcFirstInner(expression, result, visited, null);
     }
 
+    @RequiredReadAction
     public Set<BnfExpression> calcFirstInner(
         BnfExpression expression,
         Set<BnfExpression> result,
@@ -340,7 +338,7 @@ public class BnfFirstNextAnalyzer {
                     skip = !externalCond.isEmpty();
                 }
             }
-            final Set<BnfExpression> mixed;
+            Set<BnfExpression> mixed;
             if (elementType == BnfTypes.BNF_OP_AND) {
                 if (forcedNext != null && forcedNext.first) {
                     mixed = newExprSet(conditions);
@@ -390,6 +388,7 @@ public class BnfFirstNextAnalyzer {
         return result;
     }
 
+    @RequiredReadAction
     private static List<BnfExpression> filterExternalMethods(Set<BnfExpression> set) {
         if (set.removeIf(o -> "<<eof>>".equals(o.getText()))) {
             set.add(BNF_MATCHES_EOF);
@@ -397,10 +396,11 @@ public class BnfFirstNextAnalyzer {
         return JBIterable.from(set).filter(GrammarUtil::isExternalReference).toList();
     }
 
+    @RequiredReadAction
     private static boolean involvesTextMatching(Set<BnfExpression> set) {
         for (BnfExpression o : set) {
-            if (o instanceof BnfStringLiteralExpression &&
-                !RuleGraphHelper.getTokenTextToNameMap((BnfFile)o.getContainingFile())
+            if (o instanceof BnfStringLiteralExpression
+                && !RuleGraphHelper.getTokenTextToNameMap((BnfFile)o.getContainingFile())
                     .containsKey(ParserGeneratorUtil.getLiteralValue((BnfStringLiteralExpression)o))) {
                 return true;
             }
@@ -417,6 +417,7 @@ public class BnfFirstNextAnalyzer {
     }
 
     @Nonnull
+    @RequiredReadAction
     public static String asString(@Nonnull BnfExpression expression) {
         if (expression instanceof BnfLiteralExpression) {
             String text = expression.getText();
