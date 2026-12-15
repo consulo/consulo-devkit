@@ -6159,9 +6159,9 @@
   <entry oldName="com.intellij.openapi.util.ColoredItem" newName="consulo.application.util.ColoredItem" type="class" />
   <entry oldName="com.intellij.openapi.util.Comparing" newName="consulo.util.lang.Comparing" type="class" />
   <entry oldName="com.intellij.openapi.util.CompositeModificationTracker" newName="consulo.component.util.CompositeModificationTracker" type="class" />
-  <entry oldName="com.intellij.openapi.util.Computable" newName="consulo.application.util.function.Computable" type="class" />
+  <entry oldName="com.intellij.openapi.util.Computable" newName="java.util.function.Supplier" type="class" />
   <entry oldName="com.intellij.openapi.util.Condition" newName="java.util.function.Predicate" type="class" />
-  <entry oldName="com.intellij.openapi.util.Conditions" newName="consulo.util.lang.function.Conditions" type="class" />
+  <entry oldName="com.intellij.openapi.util.Conditions" newName="consulo.util.lang.function.Predicates" type="class" />
   <entry oldName="com.intellij.openapi.util.Couple" newName="consulo.util.lang.Couple" type="class" />
   <entry oldName="com.intellij.openapi.util.DefaultJDOMExternalizer" newName="consulo.util.xml.serializer.DefaultJDOMExternalizer" type="class" />
   <entry oldName="com.intellij.openapi.util.DefaultModificationTracker" newName="consulo.ide.impl.idea.openapi.util.DefaultModificationTracker" type="class" />
@@ -6196,13 +6196,13 @@
   <entry oldName="com.intellij.openapi.util.MultiValuesMap" newName="consulo.util.collection.MultiValuesMap" type="class" />
   <entry oldName="com.intellij.openapi.util.MutualMap" newName="consulo.util.collection.MutualMap" type="class" />
   <entry oldName="com.intellij.openapi.util.NamedRunnable" newName="consulo.component.util.NamedRunnable" type="class" />
-  <entry oldName="com.intellij.openapi.util.NotNullComputable" newName="consulo.ide.impl.idea.openapi.util.NotNullComputable" type="class" />
+  <entry oldName="com.intellij.openapi.util.NotNullComputable" newName="java.util.function.Supplier" type="class" />
   <entry oldName="com.intellij.openapi.util.NotNullFactory" newName="consulo.ide.impl.idea.openapi.util.NotNullFactory" type="class" />
   <entry oldName="com.intellij.openapi.util.NotNullLazyKey" newName="consulo.util.dataholder.NotNullLazyKey" type="class" />
   <entry oldName="com.intellij.openapi.util.NotNullLazyValue" newName="consulo.ide.impl.idea.openapi.util.NotNullLazyValue" type="class" />
   <entry oldName="com.intellij.openapi.util.NotWorkingIconLoader" newName="consulo.ide.impl.idea.openapi.util.NotWorkingIconLoader" type="class" />
   <entry oldName="com.intellij.openapi.util.NullUtils" newName="consulo.ide.impl.idea.openapi.util.NullUtils" type="class" />
-  <entry oldName="com.intellij.openapi.util.NullableComputable" newName="consulo.ide.impl.idea.openapi.util.NullableComputable" type="class" />
+  <entry oldName="com.intellij.openapi.util.NullableComputable" newName="java.util.function.Supplier" type="class" />
   <entry oldName="com.intellij.openapi.util.NullableFactory" newName="consulo.ide.impl.idea.openapi.util.NullableFactory" type="class" />
   <entry oldName="com.intellij.openapi.util.NullableLazyKey" newName="consulo.ide.impl.idea.openapi.util.NullableLazyKey" type="class" />
   <entry oldName="com.intellij.openapi.util.NullableLazyValue" newName="consulo.ide.impl.idea.openapi.util.NullableLazyValue" type="class" />
@@ -6232,7 +6232,7 @@
   <entry oldName="com.intellij.openapi.util.ThreadLocalCachedIntArray" newName="consulo.ide.impl.idea.openapi.util.ThreadLocalCachedIntArray" type="class" />
   <entry oldName="com.intellij.openapi.util.ThreadLocalCachedValue" newName="consulo.util.lang.ThreadLocalCachedValue" type="class" />
   <entry oldName="com.intellij.openapi.util.Throwable2Computable" newName="consulo.application.util.function.Throwable2Computable" type="class" />
-  <entry oldName="com.intellij.openapi.util.ThrowableComputable" newName="consulo.application.util.function.ThrowableComputable" type="class" />
+  <entry oldName="com.intellij.openapi.util.ThrowableComputable" newName="consulo.util.lang.function.ThrowableSupplier" type="class" />
   <entry oldName="com.intellij.openapi.util.ThrowableNotNullFunction" newName="consulo.ide.impl.idea.openapi.util.ThrowableNotNullFunction" type="class" />
   <entry oldName="com.intellij.openapi.util.TimedOutCallback" newName="consulo.ide.impl.idea.openapi.util.TimedOutCallback" type="class" />
   <entry oldName="com.intellij.openapi.util.Transform" newName="consulo.ide.impl.idea.openapi.util.Transform" type="class" />

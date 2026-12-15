@@ -18,8 +18,6 @@ package consulo.devkit.inspections.requiredXAction.stateResolver;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.util.function.Computable;
-import consulo.application.util.function.ThrowableComputable;
 import consulo.devkit.inspections.requiredXAction.CallStateType;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -37,13 +35,7 @@ import java.util.function.Supplier;
 public class AnonymousClassStateResolver extends StateResolver {
     public static final StateResolver INSTANCE = new AnonymousClassStateResolver();
 
-    @SuppressWarnings("deprecation")
     private static final Map<String, Class[]> INTERFACES = Map.of(
-        "compute",
-        new Class[]{
-            Computable.class,
-            ThrowableComputable.class
-        },
         "get",
         new Class[]{
             Supplier.class,
