@@ -152,7 +152,7 @@ public class CreateHtmlDescriptionFix implements LocalQuickFix, Iconable {
             if (template instanceof PsiFile) {
                 final VirtualFile file = ((PsiFile)template).getVirtualFile();
                 if (file != null) {
-                    FileEditorManager.getInstance(myModule.getProject()).openFile(file, true);
+                    FileEditorManager.getInstance(myModule.getProject()).openFileAsync(file, true);
                 }
             }
         }

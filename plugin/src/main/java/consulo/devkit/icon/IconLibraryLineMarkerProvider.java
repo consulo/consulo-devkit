@@ -1,5 +1,6 @@
 package consulo.devkit.icon;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.PsiIdentifier;
 import com.intellij.java.language.psi.PsiMethod;
@@ -70,7 +71,11 @@ public class IconLibraryLineMarkerProvider implements LineMarkerProvider {
                 pair.getFirst(),
                 Pass.LINE_MARKERS,
                 null,
-                (mouseEvent, element) -> OpenFileDescriptorFactory.getInstance(project).newBuilder(pair.getSecond()).build().navigate(true),
+                (mouseEvent, element) -> NavigationRunner.navigate(
+                    project,
+                    OpenFileDescriptorFactory.getInstance(project).newBuilder(pair.getSecond()).build(),
+                    true
+                ),
                 GutterIconRenderer.Alignment.RIGHT
             );
         }
