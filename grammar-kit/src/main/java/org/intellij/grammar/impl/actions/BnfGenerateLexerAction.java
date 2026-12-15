@@ -183,7 +183,7 @@ public class BnfGenerateLexerAction extends AnAction implements AnActionWithSync
         if (extension != null && fileTypeManager.getFileTypeByExtension(extension) == UnknownFileType.INSTANCE) {
             fileTypeManager.associateExtension(PlainTextFileType.INSTANCE, "flex");
         }
-        FileEditorManager.getInstance(project).openFile(virtualFile, false, true);
+        FileEditorManager.getInstance(project).openFileAsync(virtualFile, false, true);
         //new OpenFileDescriptor(project, virtualFile).navigate(false);
     }
 

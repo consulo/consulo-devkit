@@ -75,7 +75,7 @@ public class LivePreviewHelper {
         FileEditorManager fileEditorManager = FileEditorManager.getInstance(project);
         FileEditorWindow curWindow = fileEditorManager.getCurrentWindow();
         curWindow.split(SwingConstants.HORIZONTAL, false, virtualFile, true);
-        fileEditorManager.openFile(virtualFile, true);
+        fileEditorManager.openFileAsync(virtualFile, true);
     }
 
     @RequiredReadAction
