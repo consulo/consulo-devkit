@@ -15,7 +15,7 @@
  */
 package org.jetbrains.idea.devkit.build;
 
-import consulo.application.util.function.Computable;
+import consulo.application.ReadAction;
 import consulo.content.library.Library;
 import consulo.module.Module;
 import consulo.module.ModuleManager;
@@ -24,17 +24,18 @@ import consulo.module.content.layer.OrderEnumerator;
 import consulo.util.collection.ArrayUtil;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /**
- * User: anna
- * Date: Nov 24, 2004
+ * @author anna
+ * @since 2004-11-24
  */
 public class PluginBuildUtil {
     private PluginBuildUtil() {
     }
 
-    public static void getDependencies(Module module, final Set<Module> modules) {
+    public static void getDependencies(Module module, Set<Module> modules) {
         productionRuntimeDependencies(module).forEachModule(dep -> {
             if (!modules.contains(dep)) {
                 modules.add(dep);
@@ -44,10 +45,10 @@ public class PluginBuildUtil {
         });
     }
 
-    public static Module[] getWrongSetDependencies(final Module module) {
-        return module.getProject().getApplication().runReadAction((Computable<Module[]>)() -> {
-            ArrayList<Module> result = new ArrayList<>();
-            final Module[] projectModules = ModuleManager.getInstance(module.getProject()).getModules();
+    public static Module[] getWrongSetDependencies(Module module) {
+        return ReadAction.compute(() -> {
+            List<Module> result = new ArrayList<>();
+            Module[] projectModules = ModuleManager.getInstance(module.getProject()).getModules();
             for (Module projectModule : projectModules) {
                 if (ArrayUtil.find(ModuleRootManager.getInstance(projectModule).getDependencies(), module) > -1) {
                     result.add(projectModule);
@@ -57,7 +58,7 @@ public class PluginBuildUtil {
         });
     }
 
-    public static void getLibraries(Module module, final Set<Library> libs) {
+    public static void getLibraries(Module module, Set<Library> libs) {
         productionRuntimeDependencies(module).forEachLibrary(library -> {
             libs.add(library);
             return true;
