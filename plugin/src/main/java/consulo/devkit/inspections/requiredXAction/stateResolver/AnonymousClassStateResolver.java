@@ -15,14 +15,18 @@
  */
 package consulo.devkit.inspections.requiredXAction.stateResolver;
 
-import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.PsiAnonymousClass;
+import com.intellij.java.language.psi.PsiClass;
+import com.intellij.java.language.psi.PsiExpression;
+import com.intellij.java.language.psi.PsiMethod;
+import com.intellij.java.language.psi.PsiNewExpression;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.devkit.inspections.requiredXAction.CallStateType;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.util.lang.function.ThrowableRunnable;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingRunnable;
+import consulo.util.lang.function.ThrowingSupplier;
 import jakarta.annotation.Nullable;
 
 import java.util.Map;
@@ -36,16 +40,10 @@ public class AnonymousClassStateResolver extends StateResolver {
     public static final StateResolver INSTANCE = new AnonymousClassStateResolver();
 
     private static final Map<String, Class[]> INTERFACES = Map.of(
-        "get",
-        new Class[]{
-            Supplier.class,
-            ThrowableSupplier.class
-        },
-        "run",
-        new Class[]{
-            Runnable.class,
-            ThrowableRunnable.class
-        }
+        "get", new Class[]{Supplier.class},
+        "getWithException", new Class[]{ThrowingSupplier.class},
+        "run", new Class[]{Runnable.class},
+        "runWithException", new Class[]{ThrowingRunnable.class}
     );
 
     @Nullable
