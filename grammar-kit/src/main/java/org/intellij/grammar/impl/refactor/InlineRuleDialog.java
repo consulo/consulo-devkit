@@ -33,14 +33,10 @@ public class InlineRuleDialog extends InlineOptionsDialog {
     private final BnfRule myRule;
 
     public InlineRuleDialog(Project project, BnfRule rule, PsiReference ref) {
-        super(project, true, rule);
+        super(project, rule, LocalizeValue.localizeTODO("Inline Rule"));
         myRule = rule;
         myReference = ref;
         myInvokedOnReference = myReference != null;
-
-        setTitle("Inline Rule");
-
-        init();
     }
 
     @Override

@@ -99,6 +99,6 @@ public class BnfInlineRuleActionHandler extends InlineActionHandler {
         }
 
         InlineRuleDialog dialog = new InlineRuleDialog(project, rule, reference);
-        dialog.show();
+        dialog.showAsync();
     }
 }
