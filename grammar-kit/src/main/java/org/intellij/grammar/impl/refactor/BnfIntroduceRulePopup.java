@@ -13,9 +13,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * Copyright 2013-2026 consulo.io
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package org.intellij.grammar.impl.refactor;
 
-import consulo.application.AccessToken;
 import consulo.application.Result;
 import consulo.application.WriteAction;
 import consulo.codeEditor.Editor;
@@ -28,15 +42,18 @@ import consulo.language.editor.completion.lookup.LookupEx;
 import consulo.language.editor.completion.lookup.LookupManager;
 import consulo.language.editor.refactoring.introduce.inplace.InplaceVariableIntroducer;
 import consulo.language.psi.PsiDocumentManager;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.ex.awt.NonFocusableCheckBox;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.Space;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.layout.VerticalLayout;
 import consulo.util.collection.ContainerUtil;
 import jakarta.annotation.Nonnull;
 import org.intellij.grammar.psi.BnfExpression;
 import org.intellij.grammar.psi.BnfRule;
 
-import javax.swing.*;
-import java.awt.*;
 import java.util.Collection;
 
 /**
@@ -46,48 +63,19 @@ import java.util.Collection;
 public class BnfIntroduceRulePopup extends InplaceVariableIntroducer<BnfExpression> {
     private static final String PRIVATE = "private ";
 
-    private final JPanel myPanel = new JPanel(new GridBagLayout());
-    private final JCheckBox myCheckBox = new NonFocusableCheckBox("Declare private");
+    private final VerticalLayout myPanel;
+    private final CheckBox myCheckBox;
 
+    @RequiredUIAccess
     public BnfIntroduceRulePopup(Project project, Editor editor, BnfRule rule, BnfExpression expr) {
         super(rule, editor, project, "Introduce Rule", new BnfExpression[0], expr);
 
-        myCheckBox.setSelected(true);
-        myCheckBox.setMnemonic('p');
+        myCheckBox = CheckBox.create(LocalizeValue.localizeTODO("Declare &private"), true);
+        myCheckBox.setFocusable(false);
 
-        myPanel.setBorder(null);
-        myPanel.add(
-            myCheckBox,
-            new GridBagConstraints(
-                0,
-                1,
-                1,
-                1,
-                1,
-                0,
-                GridBagConstraints.NORTHWEST,
-                GridBagConstraints.HORIZONTAL,
-                new Insets(5, 5, 5, 5),
-                0,
-                0
-            )
-        );
-        myPanel.add(
-            Box.createVerticalBox(),
-            new GridBagConstraints(
-                0,
-                2,
-                1,
-                1,
-                1,
-                1,
-                GridBagConstraints.NORTHWEST,
-                GridBagConstraints.BOTH,
-                new Insets(0, 0, 0, 0),
-                0,
-                0
-            )
-        );
+        myPanel = VerticalLayout.create();
+        myPanel.paddingBuilder().allSet(Space.SMALL).apply();
+        myPanel.add(myCheckBox);
     }
 
     @Override
@@ -106,15 +94,16 @@ public class BnfIntroduceRulePopup extends InplaceVariableIntroducer<BnfExpressi
     }
 
     @Override
-    protected JComponent getComponent() {
-        myCheckBox.addActionListener(e -> new WriteCommandAction(
+    @RequiredUIAccess
+    protected Component getComponent() {
+        myCheckBox.addValueListener(e -> new WriteCommandAction(
             myProject,
             BnfIntroduceRuleHandler.REFACTORING_NAME,
             BnfIntroduceRuleHandler.REFACTORING_NAME
         ) {
             @Override
             protected void run(@Nonnull Result result) throws Throwable {
-                perform(myCheckBox.isSelected());
+                perform(myCheckBox.getValue());
             }
         }.execute());
         return myPanel;
