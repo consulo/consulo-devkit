@@ -134,8 +134,7 @@ public class BnfIntroduceRuleHandler implements RefactoringActionHandler {
                         currentRule,
                         Collections.singletonList(bnfExpression)
                     ),
-                    RENDER_FUNCTION,
-                    "Expressions"
+                    RENDER_FUNCTION
                 );
             }
         }
