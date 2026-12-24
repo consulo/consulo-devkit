@@ -4,7 +4,6 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.WriteAction;
 import consulo.devkit.localize.DevKitLocalize;
 import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.editor.inspection.ProblemsHolder;
@@ -105,7 +104,7 @@ public class PsiMemberModifierPropertyShortcutsInspection extends InternalInspec
             PsiExpression newExpression = JavaPsiFacade.getElementFactory(project)
                 .createExpressionFromText(myReplacementCodeBlock, startElement);
 
-            WriteAction.run(() -> startElement.replace(newExpression));
+            startElement.replace(newExpression);
         }
     }
 }

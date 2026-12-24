@@ -7,7 +7,6 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.WriteAction;
 import consulo.devkit.localize.DevKitLocalize;
 import consulo.devkit.localize.LocalizeUtil;
 import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
@@ -158,11 +157,9 @@ public class BundleMessageToLocalizeInspection extends InternalInspection {
             PsiExpression newExpression = JavaPsiFacade.getElementFactory(project)
                 .createExpressionFromText(myReplacementCodeBlock, expression);
 
-            WriteAction.run(() -> {
-                PsiElement newElement = expression.replace(newExpression);
+            PsiElement newElement = expression.replace(newExpression);
 
-                JavaCodeStyleManager.getInstance(project).shortenClassReferences(newElement);
-            });
+            JavaCodeStyleManager.getInstance(project).shortenClassReferences(newElement);
         }
     }
 

@@ -5,7 +5,6 @@ import com.intellij.java.language.jvm.JvmParameter;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.WriteAction;
 import consulo.devkit.localize.DevKitLocalize;
 import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.editor.inspection.ProblemsHolder;
@@ -98,12 +97,10 @@ public class MigratedExtensionsToInspection extends InternalInspection {
             PsiCodeBlock newBlock =
                 PsiElementFactory.getInstance(method.getProject()).createCodeBlockFromText(codeBlock.toString(), method);
 
-            WriteAction.run(() -> {
-                PsiCodeBlock body = method.getBody();
+            PsiCodeBlock body = method.getBody();
 
-                assert body != null;
-                body.replace(newBlock);
-            });
+            assert body != null;
+            body.replace(newBlock);
         }
     }
 

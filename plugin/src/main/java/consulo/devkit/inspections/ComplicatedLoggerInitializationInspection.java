@@ -3,7 +3,6 @@ package consulo.devkit.inspections;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.WriteAction;
 import consulo.devkit.localize.DevKitLocalize;
 import consulo.document.util.TextRange;
 import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
@@ -52,7 +51,7 @@ public class ComplicatedLoggerInitializationInspection extends InternalInspectio
             PsiExpression expression =
                 JavaPsiFacade.getElementFactory(project).createExpressionFromText(psiClass.getQualifiedName() + ".class", psiElement);
 
-            WriteAction.run(() -> psiElement.replace(expression));
+            psiElement.replace(expression);
         }
     }
 

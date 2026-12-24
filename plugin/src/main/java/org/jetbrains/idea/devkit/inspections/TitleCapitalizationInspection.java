@@ -30,6 +30,7 @@ import consulo.language.editor.inspection.LocalInspectionToolSession;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.ProblemsHolder;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.*;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
@@ -230,6 +231,17 @@ public class TitleCapitalizationInspection extends BaseJavaLocalInspectionTool {
                 Logger logger = Logger.getInstance(aClass.getName());
                 logger.error(e);
             }
+        }
+
+        @Nonnull
+        @Override
+        @RequiredReadAction
+        public IntentionPreviewInfo generatePreview(@Nonnull Project project, @Nonnull ProblemDescriptor previewDescriptor) {
+            // for a reference the fix changes the element it is resolved to, which may be in another file
+            if (!(previewDescriptor.getPsiElement() instanceof PsiLiteralExpression)) {
+                return IntentionPreviewInfo.EMPTY;
+            }
+            return LocalQuickFix.super.generatePreview(project, previewDescriptor);
         }
 
         @RequiredWriteAction

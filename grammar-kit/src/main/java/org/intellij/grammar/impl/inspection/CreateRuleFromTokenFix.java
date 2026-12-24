@@ -33,6 +33,7 @@ import consulo.application.WriteAction;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.project.Project;
 import org.intellij.grammar.psi.BnfRule;
 import org.intellij.grammar.impl.refactor.BnfIntroduceRuleHandler;
@@ -80,5 +81,11 @@ public class CreateRuleFromTokenFix implements LocalQuickFix {
                 editor.getScrollingModel().scrollToCaret(ScrollType.MAKE_VISIBLE);
             }
         });
+    }
+
+    @Nonnull
+    @Override
+    public IntentionPreviewInfo generatePreview(@Nonnull Project project, @Nonnull ProblemDescriptor previewDescriptor) {
+        return IntentionPreviewInfo.EMPTY;
     }
 }
