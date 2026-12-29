@@ -5495,10 +5495,7 @@
   <entry oldName="com.intellij.openapi.module.impl.scopes.ModuleWithDependentsTestScope" newName="consulo.ide.impl.idea.openapi.module.impl.scopes.ModuleWithDependentsTestScope" type="class" />
   <entry oldName="com.intellij.openapi.module.impl.scopes.ModulesScope" newName="consulo.ide.impl.idea.openapi.module.impl.scopes.ModulesScope" type="class" />
   <entry oldName="com.intellij.openapi.module.impl.scopes.SdkScope" newName="consulo.ide.impl.idea.openapi.module.impl.scopes.SdkScope" type="class" />
-  <entry oldName="com.intellij.openapi.options.BaseConfigurable" newName="consulo.configurable.BaseConfigurable" type="class" />
-  <entry oldName="com.intellij.openapi.options.BaseConfigurableWithChangeSupport" newName="consulo.configurable.BaseConfigurableWithChangeSupport" type="class" />
   <entry oldName="com.intellij.openapi.options.BaseSchemeProcessor" newName="consulo.component.persist.scheme.BaseSchemeProcessor" type="class" />
-  <entry oldName="com.intellij.openapi.options.BeanConfigurable" newName="consulo.configurable.BeanConfigurable" type="class" />
   <entry oldName="com.intellij.openapi.options.CompositeConfigurable" newName="consulo.configurable.CompositeConfigurable" type="class" />
   <entry oldName="com.intellij.openapi.options.CompositeSettingsBuilder" newName="consulo.execution.configuration.ui.CompositeSettingsBuilder" type="class" />
   <entry oldName="com.intellij.openapi.options.CompositeSettingsEditor" newName="consulo.execution.configuration.ui.CompositeSettingsEditor" type="class" />
@@ -5513,7 +5510,6 @@
   <entry oldName="com.intellij.openapi.options.MasterDetails" newName="consulo.ui.ex.awt.MasterDetails" type="class" />
   <entry oldName="com.intellij.openapi.options.NonDefaultProjectConfigurable" newName="consulo.configurable.NonDefaultProjectConfigurable" type="class" />
   <entry oldName="com.intellij.openapi.options.OptionalConfigurable" newName="consulo.configurable.OptionalConfigurable" type="class" />
-  <entry oldName="com.intellij.openapi.options.OptionsBundle" newName="consulo.configurable.OptionsBundle" type="class" />
   <entry oldName="com.intellij.openapi.options.SchemeElement" newName="consulo.component.persist.scheme.SchemeElement" type="class" />
   <entry oldName="com.intellij.openapi.options.SchemeExtensionProvider" newName="consulo.component.persist.scheme.SchemeExtensionProvider" type="class" />
   <entry oldName="com.intellij.openapi.options.SchemeImportException" newName="consulo.component.persist.scheme.SchemeImportException" type="class" />
