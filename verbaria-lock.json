@@ -3,11 +3,11 @@
   "project" : "consulo-devkit",
   "projectVersion" : "master",
   "sourceLocale" : "en-US",
-  "generatedAt" : "2026-11-25T17:02:45.640497902Z",
+  "generatedAt" : "2027-01-02T11:17:42.476325318Z",
   "documents" : {
     "consulo.devkit.DevKitLocalize" : {
       "source" : {
-        "sig" : "9e518c81fbf6945262ad60262d5c174c"
+        "sig" : "baba39e632c661de923a1deb4b311c74"
       }
     },
     "consulo.devkit.grammarKit.BnfLocalize" : {
