@@ -18,7 +18,6 @@ package org.jetbrains.idea.devkit.inspections;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.util.InheritanceUtil;
-import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.project.Project;
 import jakarta.annotation.Nonnull;
@@ -28,7 +27,7 @@ import java.util.Set;
 
 public enum DescriptionType {
     INTENTION(
-        Set.of("com.intellij.codeInsight.intention.LocalQuickFix", "consulo.language.editor.intention.LocalQuickFix"),
+        Set.of("com.intellij.codeInsight.intention.IntentionAction", "consulo.language.editor.intention.IntentionAction"),
         "intentionDescriptions",
         true
     ),

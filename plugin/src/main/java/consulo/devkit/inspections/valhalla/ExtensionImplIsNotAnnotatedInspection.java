@@ -3,7 +3,6 @@ package consulo.devkit.inspections.valhalla;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationFix;
 import com.intellij.java.language.codeInsight.AnnotationUtil;
 import com.intellij.java.language.psi.JavaElementVisitor;
-import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiIdentifier;
 import consulo.annotation.access.RequiredReadAction;
@@ -42,12 +41,6 @@ public class ExtensionImplIsNotAnnotatedInspection extends InternalInspection {
                 if (!AnnotationUtil.isAnnotated(aClass, ValhallaClasses.EXTENSION_API, 0)
                     && !AnnotationUtil.isAnnotated(aClass, ValhallaClasses.EXTENSION_IMPL, 0)
                     && AnnotationUtil.isAnnotated(aClass, ValhallaClasses.EXTENSION_API, AnnotationUtil.CHECK_HIERARCHY)) {
-                    PsiClass syntheticAction = JavaPsiFacade.getInstance(aClass.getProject())
-                        .findClass(ValhallaClasses.SYNTHETIC_INTENTION_ACTION, aClass.getResolveScope());
-                    if (syntheticAction != null && aClass.isInheritor(syntheticAction, true)) {
-                        return;
-                    }
-
                     holder.newProblem(DevKitLocalize.inspectionExtensionImplIsNotAnnotatedMessage())
                         .range(nameIdentifier)
                         .withFix(new AddAnnotationFix(ValhallaClasses.EXTENSION_IMPL, aClass))

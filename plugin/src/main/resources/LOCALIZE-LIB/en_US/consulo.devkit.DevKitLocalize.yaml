@@ -276,14 +276,6 @@ intention.export.all.packages.display.name:
     text: Export all packages
 intention.group.consulo.devkit:
     text: Consulo DevKit
-intention.meta.data.missed.inspection.display.name:
-    text: Missing @IntentionMetaData annotation
-intention.meta.data.missed.inspection.message:
-    text: Missing @IntentionMetaData annotation
-intention.metadata.missed.inspection.display.name:
-    text: Missing @IntentionMetaData annotation
-intention.metadata.missed.inspection.fix:
-    text: Missed @IntentionMetaData annotation
 invocation.state.validate.inspection.display.name:
     text: Invocation state (read, write, dispatch) validate inspection
 jdk.no.specified:
