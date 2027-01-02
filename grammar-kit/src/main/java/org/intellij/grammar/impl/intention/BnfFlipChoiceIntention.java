@@ -19,7 +19,7 @@ package org.intellij.grammar.impl.intention;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.devkit.localize.DevKitLocalize;
+import consulo.devkit.grammarKit.localize.BnfLocalize;
 import consulo.language.Language;
 import consulo.language.editor.intention.IntentionContext;
 import consulo.language.editor.intention.IntentionExample;
@@ -63,22 +63,22 @@ public class BnfFlipChoiceIntention extends SingleFixIntentionTool {
 
     @Override
     public LocalizeValue getDescription() {
-        return DevKitLocalize.intentionBnfFlipChoiceDescription();
+        return BnfLocalize.intentionBnfFlipChoiceDescription();
     }
 
     @Override
     public List<IntentionExample> getExamples() {
         return List.of(new IntentionExample(
             BnfFileType.INSTANCE,
-            DevKitLocalize.intentionBnfFlipChoiceBefore(),
-            DevKitLocalize.intentionBnfFlipChoiceAfter()
+            BnfLocalize.intentionBnfFlipChoiceBefore(),
+            BnfLocalize.intentionBnfFlipChoiceAfter()
         ));
     }
 
     @Nonnull
     @Override
     public LocalizeValue getName() {
-        return DevKitLocalize.intentionBnfFlipChoiceName();
+        return BnfLocalize.intentionBnfFlipChoiceName();
     }
 
     @Override

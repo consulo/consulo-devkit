@@ -20,6 +20,8 @@ identical.choice.branches.inspection.message:
     text: Duplicate choice branch
 inspections.group.name:
     text: Grammar/BNF
+intention.bnf.flip.choice.name:
+    text: Flip arguments
 left.recursion.inspection.display.name:
     text: Left recursion
 left.recursion.inspection.message:

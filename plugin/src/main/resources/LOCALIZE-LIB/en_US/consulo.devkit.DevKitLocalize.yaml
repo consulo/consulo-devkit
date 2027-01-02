@@ -264,8 +264,6 @@ inspections.replace.with.xxxlocalize:
     text: Replace with {0}.{1}(...)
 inspections.replace.with.xxxlocalize.title:
     text: xBundle.message() to xLocalize inspection
-intention.bnf.flip.choice.name:
-    text: Flip arguments
 intention.description.not.found.inspection.display.name:
     text: Intention Description Checker
 intention.description.not.found.inspection.message:
