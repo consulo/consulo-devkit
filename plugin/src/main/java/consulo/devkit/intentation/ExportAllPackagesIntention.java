@@ -1,7 +1,8 @@
 package consulo.devkit.intentation;
 
-import com.intellij.java.language.psi.PsiElementFactory;
+import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.PsiElementFactory;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.WriteAction;
@@ -9,14 +10,14 @@ import consulo.codeEditor.Editor;
 import consulo.devkit.localize.DevKitLocalize;
 import consulo.devkit.util.PluginModuleUtil;
 import consulo.java.language.module.extension.JavaModuleExtension;
+import consulo.language.Language;
 import consulo.language.ast.ASTNode;
 import consulo.language.content.LanguageContentFolderScopes;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.*;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.module.Module;
 import consulo.module.content.ModuleRootManager;
@@ -27,6 +28,7 @@ import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.util.VirtualFileUtil;
 import consulo.virtualFileSystem.util.VirtualFileVisitor;
 import jakarta.annotation.Nonnull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -35,23 +37,51 @@ import java.util.*;
  * @since 2022-01-15
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "consulo.devkit.export.all.packages", fileExtensions = "java", categories = {"Java", "Consulo DevKit"})
-public class ExportAllPackagesIntention implements IntentionAction {
+public class ExportAllPackagesIntention extends SingleFixIntentionTool {
+    @Override
+    public String getId() {
+        return "consulo.devkit.export.all.packages";
+    }
+
+    @Override
+    public Language getLanguage() {
+        return JavaLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{DevKitLocalize.intentionGroupConsuloDevkit()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return DevKitLocalize.intentionExportAllPackagesDescription();
+    }
+
     @Nonnull
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return DevKitLocalize.intentionExportAllPackagesDisplayName();
     }
 
     @Override
     @RequiredUIAccess
-    public boolean isAvailable(@Nonnull Project project, Editor editor, PsiFile psiFile) {
-        return findModule(editor, psiFile) != null && PluginModuleUtil.isConsuloOrPluginProject(project, psiFile.getModule());
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile psiFile = context.file();
+        return findModule(editor, psiFile) != null && PluginModuleUtil.isConsuloOrPluginProject(project, psiFile.getModule())
+            ? getName()
+            : null;
     }
 
     @Override
     @RequiredUIAccess
-    public void invoke(@Nonnull Project project, Editor editor, PsiFile psiFile) throws IncorrectOperationException {
+    protected void applyFix(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile psiFile = context.file();
         PsiJavaModule javaModule = findModule(editor, psiFile);
         if (javaModule == null) {
             return;

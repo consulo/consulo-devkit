@@ -1,5 +1,6 @@
 package consulo.devkit.inspections.valhalla;
 
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.util.lang.Couple;
 
 import java.util.List;
@@ -20,8 +21,8 @@ public interface ValhallaClasses {
     String ACTION_IMPL = "consulo.annotation.component.ActionImpl";
     String TOPIC_IMPL = "consulo.annotation.component.TopicImpl";
 
-    String SYNTHETIC_INTENTION_ACTION = "consulo.language.editor.intention.SyntheticIntentionAction";
-    String INTENTION_ACTION = "consulo.language.editor.intention.IntentionAction";
+    String SYNTHETIC_INTENTION_ACTION = "consulo.language.editor.intention.LocalQuickFix";
+    String INTENTION_ACTION = "consulo.language.editor.intention.LocalQuickFix";
     String INTENTION_META_DATA = "consulo.language.editor.intention.IntentionMetaData";
 
     String COMPONENT_MANAGER = "consulo.component.ComponentManager";

@@ -23,9 +23,8 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.devkit.localize.DevKitLocalize;
 import consulo.language.content.LanguageContentFolderScopes;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemsHolder;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.*;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.localize.LocalizeValue;
@@ -49,8 +48,8 @@ import java.util.List;
  */
 @ExtensionImpl
 public class IntentionDescriptionNotFoundInspection extends InternalInspection {
-    private static final String INTENTION = IntentionAction.class.getName();
-    private static final String SYNTHETIC_INTENTION = SyntheticIntentionAction.class.getName();
+    private static final String INTENTION = LocalQuickFix.class.getName();
+    private static final String SYNTHETIC_INTENTION = LocalQuickFix.class.getName();
     private static final String INSPECTION_DESCRIPTIONS = "intentionDescriptions";
 
     @Nonnull

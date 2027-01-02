@@ -19,43 +19,82 @@ package org.intellij.grammar.impl.intention;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.devkit.localize.DevKitLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.lang.Couple;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+import org.intellij.grammar.BnfFileType;
+import org.intellij.grammar.BnfLanguage;
 import org.intellij.grammar.psi.BnfChoice;
 import org.intellij.grammar.psi.BnfExpression;
 import org.intellij.grammar.psi.impl.BnfElementFactory;
+
+import java.util.List;
 
 /**
  * @author Vadim Romansky
  * @author gregsh
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "bnf.flip.choice", fileExtensions = "bnf", categories = "Grammar/BNF")
-public class BnfFlipChoiceIntention implements IntentionAction {
+public class BnfFlipChoiceIntention extends SingleFixIntentionTool {
+    @Override
+    public String getId() {
+        return "bnf.flip.choice";
+    }
+
+    @Override
+    public Language getLanguage() {
+        return BnfLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[0];
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return DevKitLocalize.intentionBnfFlipChoiceDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            BnfFileType.INSTANCE,
+            DevKitLocalize.intentionBnfFlipChoiceBefore(),
+            DevKitLocalize.intentionBnfFlipChoiceAfter()
+        ));
+    }
+
     @Nonnull
     @Override
-    public LocalizeValue getText() {
-        return LocalizeValue.localizeTODO("Flip arguments");
+    public LocalizeValue getName() {
+        return DevKitLocalize.intentionBnfFlipChoiceName();
     }
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(@Nonnull Project project, Editor editor, PsiFile file) {
-        return getArguments(file, editor.getCaretModel().getOffset()) != null;
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        Editor editor = context.editor();
+        PsiFile file = context.file();
+        return getArguments(file, editor.getCaretModel().getOffset()) != null ? getName() : null;
     }
 
     @Override
     @RequiredReadAction
-    public void invoke(@Nonnull Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    protected void applyFix(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         final Couple<PsiElement> arguments = getArguments(file, editor.getCaretModel().getOffset());
         if (arguments == null) {
             return;
