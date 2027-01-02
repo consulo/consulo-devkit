@@ -3,16 +3,16 @@
   "project" : "consulo-devkit",
   "projectVersion" : "master",
   "sourceLocale" : "en-US",
-  "generatedAt" : "2027-01-02T12:00:15.068198857Z",
+  "generatedAt" : "2027-01-02T13:58:38.060793941Z",
   "documents" : {
     "consulo.devkit.DevKitLocalize" : {
       "source" : {
-        "sig" : "c7bd3743252d199a4253606c7b855d31"
+        "sig" : "e50810837bd8eff068c81608cf568c3f"
       }
     },
     "consulo.devkit.grammarKit.BnfLocalize" : {
       "source" : {
-        "sig" : "f4e36cd7b747d298c224f7c9392a9f52"
+        "sig" : "2d9231a456a09047ab55093e291c27ca"
       }
     }
   }
